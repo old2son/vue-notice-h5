@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Document</title>
+	</head>
+	<body>
+		<div class="two-col">
+			<div>1</div>
+			<div>2</div>
+			<div>3</div>
+			<div>4</div>
+			<div>5</div>
+		</div>
+
+		<style scoped>
+			.two-col {
+				display: flex;
+				flex-wrap: wrap; /* 自动换行 */
+				gap: 10px; /* 每个格子的间距 */
+			}
+
+			.two-col > div {
+				flex: 0 0 calc(50% - 5px); /* 两列布局，减去间距的一半 */
+				background: #f0f0f0;
+				text-align: center;
+				padding: 20px 0;
+				box-sizing: border-box;
+			}
+		</style>
+	</body>
+</html>
