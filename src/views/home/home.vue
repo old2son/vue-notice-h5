@@ -31,6 +31,18 @@ onMounted(() => {
 </script>
 
 <template>
+	<!-- test20250922 -->
+	<!--	<van-tabbar v-model="activeRoute">
+  <van-tabbar-item to="/list" icon="home-o">我的列表</van-tabbar-item>
+  <van-tabbar-item to="/manage" icon="setting-o">我的管理</van-tabbar-item>
+</van-tabbar>
+
+<router-view v-slot="{ Component }">
+  <keep-alive>
+    <component :is="Component" />
+  </keep-alive>
+</router-view>
+-->
 	<van-tabbar ref="tabbar" v-model="active">
 		<van-tabbar-item icon="home-o">我的列表</van-tabbar-item>
 		<van-tabbar-item icon="setting-o">我的管理</van-tabbar-item>
