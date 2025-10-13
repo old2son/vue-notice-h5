@@ -21,7 +21,8 @@ export const titleMap: Record<string, { title: string }> = {
 	list: { title: '我的列表' },
 	manage: { title: '我的管理' },
 	addbtn: { title: '自定义按钮' },
-	setting: { title: '按钮设置' }
+	setting: { title: '按钮设置' },
+	login: { title: '登录' }
 };
 
 // 动态生成路由
