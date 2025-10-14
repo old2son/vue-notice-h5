@@ -37,9 +37,6 @@ interface VideoItem {
 	completed: boolean;
 }
 
-
-console.log(import.meta.url)
-
 const videos = ref<VideoItem[]>([
 	{
 		id: 1,
