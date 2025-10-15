@@ -12,11 +12,23 @@
 		"lib": ["ESNext", "DOM"],
 		"skipLibCheck": true,
 		"noEmit": true,
-    "baseUrl": "./",
+		"baseUrl": "./",
 		"paths": {
 			"@/*": ["src/*"]
 		}
 	},
-	"include": ["src/**/*.ts", "src/**/*.d.ts", "src/**/*.vue", "src/mock/index.js"],
+	"include": [
+		"env.d.ts",
+		"src/**/*",
+		"src/**/*.ts",
+		"src/**/*.d.ts",
+		"src/**/*.tsx",
+		"src/**/*.vue",
+		"*/*.ts",
+		"*/*.d.ts",
+		"auto-imports.d.ts",
+		"components.d.ts",
+		"src/mock/index.js"
+	],
 	"references": [{ "path": "./tsconfig.node.json" }]
 }

@@ -55,6 +55,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
 				resolvers: [VantResolver()]
 			}),
 			Components({
+				// dts: "src/types/components.d.ts",
 				resolvers: [VantResolver()]
 			})
 		],

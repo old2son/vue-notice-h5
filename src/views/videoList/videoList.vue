@@ -4,6 +4,7 @@
 			<li
 				v-for="(video, index) in videos"
 				:key="video.id"
+				class="video-item"
 				:class="{ locked: isLocked(index) }"
 				@click="selectVideo(index)"
 			>
@@ -18,11 +19,8 @@
 				ref="videoRef"
 				:src="currentVideo.src"
 				controls
-				preload="auto"
-				@timeupdate="onTimeUpdate"
+				@timeupdate="saveProgress"
 				@ended="onVideoEnd"
-				@pause="saveProgress"
-				@seeking="onSeeking"
 				@loadedmetadata="restoreProgress"
 			></video>
 		</div>
@@ -30,7 +28,6 @@
 </template>
 
 <script setup lang="ts">
-import { showToast } from 'vant';
 import { ref, onMounted, onBeforeUnmount, computed } from 'vue';
 
 interface VideoItem {
@@ -39,6 +36,7 @@ interface VideoItem {
 	src: string;
 	progress: number;
 	completed: boolean;
+	duration?: number;
 }
 
 const videos = ref<VideoItem[]>([
@@ -67,48 +65,14 @@ const videos = ref<VideoItem[]>([
 
 const videoRef = ref<HTMLVideoElement | null>(null);
 const currentIndex = ref(0);
-const currentVideo: any = computed(() => videos.value[currentIndex.value]);
+const currentVideo = computed(() => videos.value[currentIndex.value]);
 
-const watchedMaxTime = ref(0);
-let saveTimer: any = null;
-
-// todo: 暂停必保存，其余时间5秒保存一次
 // 2️⃣ 保存进度
 const saveProgress = () => {
 	const el = videoRef.value;
 	if (!el) return;
 	currentVideo.value.progress = el.currentTime;
 	localStorage.setItem('videoProgress', JSON.stringify(videos.value));
-};
-
-// 监听播放进度
-const onTimeUpdate = () => {
-	const currentTime = videoRef.value!.currentTime;
-	if (currentTime > watchedMaxTime.value) {
-		watchedMaxTime.value = currentTime;
-	}
-
-	if (!saveTimer) {
-		saveTimer = setTimeout(() => {
-			saveProgress();
-			saveTimer = null;
-		}, 5000);
-	}
-};
-
-// 防止快进
-const onSeeking = () => {
-	console.log('seeking');
-
-	const video = videoRef.value!;
-	const current = videoRef.value!.currentTime;
-
-	// 如果用户拖动或点击进度条跳到未播放区域
-	if (current > watchedMaxTime.value + 0.5) {
-		// 立即强制回退
-		video.currentTime = watchedMaxTime.value;
-		showToast('请先观看完整视频，不可快进');
-	}
 };
 
 // 3️⃣ 播放结束
@@ -133,8 +97,9 @@ const isLocked = (index: number) => {
 };
 
 const selectVideo = (index: number) => {
+	console.log(index);
 	if (isLocked(index)) {
-		alert('请先看完前一个视频！');
+		showToast('请先看完前一个视频！');
 		return;
 	}
 	currentIndex.value = index;
@@ -149,21 +114,22 @@ onMounted(() => {
 });
 
 // 离开页面保存一次
-onBeforeUnmount(() => {
-	saveProgress();
-	window.removeEventListener('beforeunload', saveProgress);
-});
+onBeforeUnmount(saveProgress);
 window.addEventListener('beforeunload', saveProgress);
 </script>
 
 <style scoped>
-.locked {
-	opacity: 0.5;
-	pointer-events: none;
-}
 video {
 	width: 100%;
 	margin-top: 10px;
 	border-radius: 8px;
+}
+.video-item {
+	cursor: pointer;
+
+	&.locked {
+		opacity: 0.5;
+		cursor: not-allowed;
+	}
 }
 </style>
