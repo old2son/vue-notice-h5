@@ -18,8 +18,11 @@
 				ref="videoRef"
 				:src="currentVideo.src"
 				controls
-				@timeupdate="saveProgress"
+				preload="auto"
+				@timeupdate="onTimeUpdate"
 				@ended="onVideoEnd"
+				@pause="saveProgress"
+				@seeking="onSeeking"
 				@loadedmetadata="restoreProgress"
 			></video>
 		</div>
@@ -27,7 +30,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue';
+import { showToast } from 'vant';
+import { ref, onMounted, onBeforeUnmount, computed } from 'vue';
 
 interface VideoItem {
 	id: number;
@@ -65,20 +69,46 @@ const videoRef = ref<HTMLVideoElement | null>(null);
 const currentIndex = ref(0);
 const currentVideo: any = computed(() => videos.value[currentIndex.value]);
 
-// 1️⃣ 初始化，从 localStorage 读取进度
-onMounted(() => {
-	const saved = localStorage.getItem('videoProgress');
-	if (saved) {
-		videos.value = JSON.parse(saved);
-	}
-});
+const watchedMaxTime = ref(0);
+let saveTimer: any = null;
 
+// todo: 暂停必保存，其余时间5秒保存一次
 // 2️⃣ 保存进度
 const saveProgress = () => {
 	const el = videoRef.value;
 	if (!el) return;
 	currentVideo.value.progress = el.currentTime;
 	localStorage.setItem('videoProgress', JSON.stringify(videos.value));
+};
+
+// 监听播放进度
+const onTimeUpdate = () => {
+	const currentTime = videoRef.value!.currentTime;
+	if (currentTime > watchedMaxTime.value) {
+		watchedMaxTime.value = currentTime;
+	}
+
+	if (!saveTimer) {
+		saveTimer = setTimeout(() => {
+			saveProgress();
+			saveTimer = null;
+		}, 5000);
+	}
+};
+
+// 防止快进
+const onSeeking = () => {
+	console.log('seeking');
+
+	const video = videoRef.value!;
+	const current = videoRef.value!.currentTime;
+
+	// 如果用户拖动或点击进度条跳到未播放区域
+	if (current > watchedMaxTime.value + 0.5) {
+		// 立即强制回退
+		video.currentTime = watchedMaxTime.value;
+		showToast('请先观看完整视频，不可快进');
+	}
 };
 
 // 3️⃣ 播放结束
@@ -109,6 +139,21 @@ const selectVideo = (index: number) => {
 	}
 	currentIndex.value = index;
 };
+
+// 1️⃣ 初始化，从 localStorage 读取进度
+onMounted(() => {
+	const saved = localStorage.getItem('videoProgress');
+	if (saved) {
+		videos.value = JSON.parse(saved);
+	}
+});
+
+// 离开页面保存一次
+onBeforeUnmount(() => {
+	saveProgress();
+	window.removeEventListener('beforeunload', saveProgress);
+});
+window.addEventListener('beforeunload', saveProgress);
 </script>
 
 <style scoped>

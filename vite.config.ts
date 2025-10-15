@@ -32,6 +32,26 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
 		plugins: [
 			vue(),
 			AutoImport({
+				imports: [
+					'vue',
+					'vue-router',
+					'pinia',
+					{
+						/*
+						 * 1. 无法自动导入类型，开发时生成一次后注释，否则影响自动导入样式
+						 * 2. 打包后会自动删除 vant 类型，开发时需重复第一步
+						 */
+						vant: [
+							/* 'showToast',
+							'allowMultipleToast',
+							'closeToast',
+							'showDialog',
+							'showConfirmDialog',
+							'showImagePreview',
+							'showLoadingToast', */
+						]
+					}
+				],
 				resolvers: [VantResolver()]
 			}),
 			Components({
