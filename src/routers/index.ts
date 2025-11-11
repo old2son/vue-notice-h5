@@ -1,5 +1,4 @@
 import path from 'path';
-import { title } from 'process';
 import { createRouter, createWebHashHistory } from 'vue-router';
 
 const modules = import.meta.glob('@/views/**/*.vue');
